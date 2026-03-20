@@ -1,0 +1,12 @@
+node_modules/
+.next/
+build/
+*.log
+.env
+.env.local
+.DS_Store
+task.md
+frontend/AGENTS.md
+frontend/CLAUDE.md
+frontend/README.md
+frontend/public/*.svg

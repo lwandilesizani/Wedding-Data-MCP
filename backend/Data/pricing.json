@@ -1,0 +1,113 @@
+[
+  {
+    "date": "2023-01-01",
+    "venue": "The Grand Ballroom",
+    "changes": [
+      { "package": "Standard", "oldPrice": 10000, "newPrice": 10500, "reason": "Annual adjustment" },
+      { "package": "Premium", "oldPrice": 17000, "newPrice": 18000, "reason": "Annual adjustment" },
+      { "package": "Luxury", "oldPrice": 30000, "newPrice": 32000, "reason": "Annual adjustment" }
+    ]
+  },
+  {
+    "date": "2023-01-01",
+    "venue": "Garden Terrace",
+    "changes": [
+      { "package": "Standard", "oldPrice": 7000, "newPrice": 7500, "reason": "Annual adjustment" },
+      { "package": "Premium", "oldPrice": 12000, "newPrice": 13000, "reason": "Annual adjustment" },
+      { "package": "Luxury", "oldPrice": 24000, "newPrice": 25000, "reason": "Annual adjustment" }
+    ]
+  },
+  {
+    "date": "2023-01-01",
+    "venue": "Lakeside Pavilion",
+    "changes": [
+      { "package": "Standard", "oldPrice": 8000, "newPrice": 8500, "reason": "Annual adjustment" },
+      { "package": "Premium", "oldPrice": 15000, "newPrice": 16000, "reason": "Annual adjustment" },
+      { "package": "Luxury", "oldPrice": 26000, "newPrice": 27000, "reason": "Annual adjustment" }
+    ]
+  },
+  {
+    "date": "2023-01-01",
+    "venue": "Rooftop Vista",
+    "changes": [
+      { "package": "Standard", "oldPrice": 7500, "newPrice": 8000, "reason": "Annual adjustment" },
+      { "package": "Premium", "oldPrice": 13000, "newPrice": 14000, "reason": "Annual adjustment" },
+      { "package": "Luxury", "oldPrice": 22000, "newPrice": 23000, "reason": "Annual adjustment" }
+    ]
+  },
+  {
+    "date": "2023-04-01",
+    "venue": "The Grand Ballroom",
+    "changes": [
+      { "package": "Luxury", "oldPrice": 32000, "newPrice": 36000, "reason": "Peak wedding season surcharge" }
+    ]
+  },
+  {
+    "date": "2023-04-01",
+    "venue": "Lakeside Pavilion",
+    "changes": [
+      { "package": "Premium", "oldPrice": 16000, "newPrice": 18000, "reason": "Peak wedding season surcharge" },
+      { "package": "Luxury", "oldPrice": 27000, "newPrice": 30000, "reason": "Peak wedding season surcharge" }
+    ]
+  },
+  {
+    "date": "2023-04-01",
+    "venue": "Garden Terrace",
+    "changes": [
+      { "package": "Premium", "oldPrice": 13000, "newPrice": 14500, "reason": "New garden renovation complete — premium uplift" },
+      { "package": "Luxury", "oldPrice": 25000, "newPrice": 27500, "reason": "New garden renovation complete — premium uplift" }
+    ]
+  },
+  {
+    "date": "2023-04-15",
+    "venue": "Rooftop Vista",
+    "changes": [
+      { "package": "Luxury", "oldPrice": 23000, "newPrice": 26000, "reason": "Added rooftop lighting package to Luxury tier" }
+    ]
+  },
+  {
+    "date": "2023-07-01",
+    "venue": "The Grand Ballroom",
+    "changes": [
+      { "package": "Luxury", "oldPrice": 36000, "newPrice": 33000, "reason": "End of peak season — price normalization" }
+    ]
+  },
+  {
+    "date": "2023-07-01",
+    "venue": "Lakeside Pavilion",
+    "changes": [
+      { "package": "Premium", "oldPrice": 18000, "newPrice": 16500, "reason": "End of peak season — price normalization" },
+      { "package": "Luxury", "oldPrice": 30000, "newPrice": 28000, "reason": "End of peak season — price normalization" }
+    ]
+  },
+  {
+    "date": "2023-10-01",
+    "venue": "The Grand Ballroom",
+    "changes": [
+      { "package": "Luxury", "oldPrice": 33000, "newPrice": 38000, "reason": "Autumn wedding season demand spike" },
+      { "package": "Premium", "oldPrice": 18000, "newPrice": 20000, "reason": "Autumn wedding season demand spike" }
+    ]
+  },
+  {
+    "date": "2023-10-01",
+    "venue": "Rooftop Vista",
+    "changes": [
+      { "package": "Premium", "oldPrice": 14000, "newPrice": 16000, "reason": "Autumn wedding season demand spike" },
+      { "package": "Luxury", "oldPrice": 26000, "newPrice": 28000, "reason": "Autumn wedding season demand spike" }
+    ]
+  },
+  {
+    "date": "2023-10-01",
+    "venue": "Lakeside Pavilion",
+    "changes": [
+      { "package": "Luxury", "oldPrice": 28000, "newPrice": 30000, "reason": "Autumn wedding season demand spike" }
+    ]
+  },
+  {
+    "date": "2023-12-01",
+    "venue": "The Grand Ballroom",
+    "changes": [
+      { "package": "Luxury", "oldPrice": 38000, "newPrice": 40000, "reason": "Holiday premium — December events" }
+    ]
+  }
+]
