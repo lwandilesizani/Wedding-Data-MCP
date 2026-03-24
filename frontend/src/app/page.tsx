@@ -508,6 +508,100 @@ function AgentTabs({
   );
 }
 
+// --- Onboarding Modal ---
+
+function OnboardingModal({ onClose }: { onClose: () => void }) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+      <div className="bg-white dark:bg-zinc-900 rounded-2xl max-w-lg w-full max-h-[85vh] overflow-y-auto border border-zinc-200 dark:border-zinc-800 shadow-xl">
+        <div className="px-6 pt-6 pb-4">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-10 h-10 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center">
+              <svg className="w-5 h-5 text-zinc-900 dark:text-zinc-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0l-1 3m8.5-3l1 3m0 0l.5 1.5m-.5-1.5h-9.5m0 0l-.5 1.5m.75-9l3-1.5L12 12m0 0l3 1.5" />
+              </svg>
+            </div>
+            <div>
+              <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">Welcome to Venue Insights</h2>
+              <p className="text-xs text-zinc-500">Multi-Agent Wedding Venue Analysis</p>
+            </div>
+          </div>
+
+          <div className="space-y-4 text-sm text-zinc-700 dark:text-zinc-300">
+            <div>
+              <h3 className="font-semibold text-zinc-900 dark:text-zinc-100 mb-1">How it works</h3>
+              <p className="leading-relaxed">
+                This system uses <strong>two independent AI agents</strong> to analyse fictional wedding venue sales data for 2023. Ask a question in natural language, and watch both agents work in real time.
+              </p>
+            </div>
+
+            <div className="border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 space-y-3">
+              <div className="flex items-start gap-3">
+                <div className="shrink-0 w-6 h-6 rounded-full border-2 border-zinc-900 dark:border-zinc-100 flex items-center justify-center mt-0.5">
+                  <span className="text-[9px] font-bold text-zinc-900 dark:text-zinc-100">1</span>
+                </div>
+                <div>
+                  <div className="font-medium text-zinc-900 dark:text-zinc-100 text-xs">Analysis Agent</div>
+                  <p className="text-xs text-zinc-500 mt-0.5">Queries the MCP server for sales data, pricing history, and period comparisons. Streams its response and tool calls live.</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <div className="shrink-0 w-6 h-6 rounded-full border-2 border-zinc-900 dark:border-zinc-100 flex items-center justify-center mt-0.5">
+                  <span className="text-[9px] font-bold text-zinc-900 dark:text-zinc-100">2</span>
+                </div>
+                <div>
+                  <div className="font-medium text-zinc-900 dark:text-zinc-100 text-xs">Verification Agent</div>
+                  <p className="text-xs text-zinc-500 mt-0.5">Independently queries the same data to cross-check the analysis. Makes its own MCP tool calls and verifies every number and claim.</p>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h3 className="font-semibold text-zinc-900 dark:text-zinc-100 mb-1">What to look for</h3>
+              <ul className="space-y-1.5 text-xs text-zinc-600 dark:text-zinc-400">
+                <li className="flex items-start gap-2">
+                  <span className="text-zinc-400 mt-0.5">&#8226;</span>
+                  <span><strong className="text-zinc-800 dark:text-zinc-200">Tabs</strong> at the top of each response let you switch between the Analysis Agent and Verification Agent views</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-zinc-400 mt-0.5">&#8226;</span>
+                  <span><strong className="text-zinc-800 dark:text-zinc-200">MCP tool calls</strong> are shown as expandable cards — click to see the raw input and response data</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-zinc-400 mt-0.5">&#8226;</span>
+                  <span><strong className="text-zinc-800 dark:text-zinc-200">Verification result</strong> appears as a green (passed) or red (failed) badge after independent cross-checking</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-zinc-400 mt-0.5">&#8226;</span>
+                  <span>The tab <strong className="text-zinc-800 dark:text-zinc-200">auto-switches</strong> to the Verification Agent when it starts working — switch back anytime</span>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="font-semibold text-zinc-900 dark:text-zinc-100 mb-1">Try asking</h3>
+              <div className="grid grid-cols-1 gap-1.5 text-xs">
+                <div className="px-3 py-2 bg-zinc-50 dark:bg-zinc-800/50 rounded-lg text-zinc-600 dark:text-zinc-400 italic">&quot;What changed in Q2 2023 that drove the revenue spike?&quot;</div>
+                <div className="px-3 py-2 bg-zinc-50 dark:bg-zinc-800/50 rounded-lg text-zinc-600 dark:text-zinc-400 italic">&quot;Compare Garden Terrace and Rooftop Vista summer sales&quot;</div>
+                <div className="px-3 py-2 bg-zinc-50 dark:bg-zinc-800/50 rounded-lg text-zinc-600 dark:text-zinc-400 italic">&quot;How did pricing changes affect bookings?&quot;</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="px-6 py-4 border-t border-zinc-100 dark:border-zinc-800">
+          <button
+            onClick={onClose}
+            className="w-full py-2.5 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+          >
+            Get Started
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // --- Empty State ---
 
 function EmptyState({ onSelect }: { onSelect: (text: string) => void }) {
@@ -559,6 +653,7 @@ function EmptyState({ onSelect }: { onSelect: (text: string) => void }) {
 // --- Main ---
 
 export default function Home() {
+  const [showOnboarding, setShowOnboarding] = useState(true);
   const [messages, setMessages] = useState<AgentMessage[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -771,6 +866,10 @@ export default function Home() {
 
   return (
     <div className="flex flex-col h-full max-w-3xl mx-auto w-full">
+      {showOnboarding && (
+        <OnboardingModal onClose={() => setShowOnboarding(false)} />
+      )}
+
       {/* Header */}
       <header className="shrink-0 flex items-center justify-between px-6 py-4 border-b border-zinc-100 dark:border-zinc-900">
         <div className="flex items-center gap-3">
