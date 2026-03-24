@@ -68,6 +68,7 @@ export type StreamEvent =
   | { type: "verification_tool_result"; index: number; result: string }
   | { type: "verification_delta"; text: string }
   | { type: "verification_done"; passed: boolean; analysis: string }
+  | { type: "heartbeat"; elapsed: number }
   | { type: "done" }
   | { type: "error"; message: string };
 

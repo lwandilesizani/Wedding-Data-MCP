@@ -21,8 +21,22 @@ export async function POST(req: NextRequest) {
     const { readable, writable } = new TransformStream();
     const writer = writable.getWriter();
 
-    // Fire-and-forget: stream events as they arrive
     (async () => {
+      const startTime = Date.now();
+      let done = false;
+
+      // Heartbeat: send elapsed time every 2s so the UI knows we're alive
+      const heartbeat = setInterval(async () => {
+        if (done) return;
+        try {
+          const elapsed = Math.round((Date.now() - startTime) / 1000);
+          const payload = `data: ${JSON.stringify({ type: "heartbeat", elapsed })}\n\n`;
+          await writer.write(encoder.encode(payload));
+        } catch {
+          clearInterval(heartbeat);
+        }
+      }, 2000);
+
       try {
         for await (const event of runAgentStream(message, conversationHistory)) {
           const payload = `data: ${JSON.stringify(event)}\n\n`;
@@ -34,6 +48,8 @@ export async function POST(req: NextRequest) {
         const payload = `data: ${JSON.stringify({ type: "error", message: errMsg })}\n\n`;
         await writer.write(encoder.encode(payload));
       } finally {
+        done = true;
+        clearInterval(heartbeat);
         await writer.close();
       }
     })();

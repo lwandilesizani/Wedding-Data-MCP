@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
@@ -123,6 +123,57 @@ function Markdown({ content }: { content: string }) {
       {content}
     </ReactMarkdown>
   );
+}
+
+function useTypewriter(content: string, charsPerTick = 3, tickMs = 16) {
+  const [displayed, setDisplayed] = useState("");
+  const targetRef = useRef(content);
+  const displayedRef = useRef("");
+  const rafRef = useRef<ReturnType<typeof setTimeout>>(null);
+
+  targetRef.current = content;
+
+  useEffect(() => {
+    function tick() {
+      const target = targetRef.current;
+      const current = displayedRef.current;
+
+      if (current.length < target.length) {
+        const next = target.slice(0, current.length + charsPerTick);
+        displayedRef.current = next;
+        setDisplayed(next);
+        rafRef.current = setTimeout(tick, tickMs);
+      }
+    }
+
+    if (rafRef.current) clearTimeout(rafRef.current);
+    rafRef.current = setTimeout(tick, tickMs);
+
+    return () => {
+      if (rafRef.current) clearTimeout(rafRef.current);
+    };
+  }, [content, charsPerTick, tickMs]);
+
+  // When content is final (no longer streaming), show it all
+  useEffect(() => {
+    return () => {
+      displayedRef.current = "";
+    };
+  }, []);
+
+  return displayed;
+}
+
+function StreamingMarkdown({ content }: { content: string }) {
+  const displayed = useTypewriter(content, 4, 12);
+  return <Markdown content={displayed} />;
+}
+
+function formatElapsed(seconds: number): string {
+  if (seconds < 60) return `${seconds}s`;
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${m}m ${s}s`;
 }
 
 // --- Components ---
@@ -260,6 +311,7 @@ function AnalysisAgentView({
   streamingText,
   streamingTools,
   phase,
+  elapsed,
 }: {
   content?: string;
   toolCalls?: ToolCall[];
@@ -267,6 +319,7 @@ function AnalysisAgentView({
   streamingText: string;
   streamingTools: ToolCall[];
   phase: StreamPhase;
+  elapsed?: number;
 }) {
   const tools = streaming ? streamingTools : toolCalls || [];
   const text = streaming ? streamingText : content || "";
@@ -287,7 +340,7 @@ function AnalysisAgentView({
 
       {text && (
         <div className="text-sm text-zinc-800 dark:text-zinc-200 leading-relaxed">
-          <Markdown content={text} />
+          {streaming ? <StreamingMarkdown content={text} /> : <Markdown content={text} />}
           {streaming && phase === "streaming" && (
             <span className="inline-block w-1.5 h-4 bg-zinc-900 dark:bg-zinc-100 animate-pulse ml-0.5 -mb-0.5" />
           )}
@@ -295,19 +348,25 @@ function AnalysisAgentView({
       )}
 
       {showPhase && (
-        <div className="flex items-center gap-3 py-1">
-          <div className="flex items-center gap-1">
-            <div className="w-1.5 h-1.5 rounded-full bg-zinc-400 dot-pulse-1" />
-            <div className="w-1.5 h-1.5 rounded-full bg-zinc-400 dot-pulse-2" />
-            <div className="w-1.5 h-1.5 rounded-full bg-zinc-400 dot-pulse-3" />
+        <div className="flex items-center gap-3 py-2">
+          <div className="relative w-5 h-5 shrink-0">
+            <div className="absolute inset-0 rounded-full border-2 border-zinc-200 dark:border-zinc-800" />
+            <div className="absolute inset-0 rounded-full border-2 border-zinc-400 dark:border-zinc-500 border-t-transparent animate-spin" />
           </div>
-          <span className="text-xs text-zinc-400">
-            {phase === "thinking"
-              ? "Thinking..."
-              : phase === "tool_calling"
-                ? "Retrieving data from MCP server..."
-                : "Generating response..."}
-          </span>
+          <div className="flex flex-col">
+            <span className="text-xs text-zinc-500 dark:text-zinc-400">
+              {phase === "thinking"
+                ? "Connecting to agent..."
+                : phase === "tool_calling"
+                  ? "Querying MCP server for venue data..."
+                  : "Generating analysis..."}
+            </span>
+            {streaming && elapsed != null && elapsed > 0 && (
+              <span className="text-[10px] text-zinc-400 dark:text-zinc-600 tabular-nums mt-0.5">
+                Elapsed: {formatElapsed(elapsed)}
+              </span>
+            )}
+          </div>
         </div>
       )}
     </div>
@@ -373,13 +432,14 @@ function VerificationAgentView({
 
       {/* Streaming indicator when waiting for tools */}
       {streaming && tools.length === 0 && !rawResponse && (
-        <div className="flex items-center gap-3 py-1">
-          <div className="flex items-center gap-1">
-            <div className="w-1.5 h-1.5 rounded-full bg-zinc-400 dot-pulse-1" />
-            <div className="w-1.5 h-1.5 rounded-full bg-zinc-400 dot-pulse-2" />
-            <div className="w-1.5 h-1.5 rounded-full bg-zinc-400 dot-pulse-3" />
+        <div className="flex items-center gap-3 py-2">
+          <div className="relative w-5 h-5 shrink-0">
+            <div className="absolute inset-0 rounded-full border-2 border-zinc-200 dark:border-zinc-800" />
+            <div className="absolute inset-0 rounded-full border-2 border-zinc-400 dark:border-zinc-500 border-t-transparent animate-spin" />
           </div>
-          <span className="text-xs text-zinc-400">Preparing independent verification...</span>
+          <span className="text-xs text-zinc-500 dark:text-zinc-400">
+            Verification agent connecting and querying data independently...
+          </span>
         </div>
       )}
 
@@ -658,6 +718,7 @@ export default function Home() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [phase, setPhase] = useState<StreamPhase>("idle");
+  const [elapsed, setElapsed] = useState(0);
   const [streamingText, setStreamingText] = useState("");
   const [streamingTools, setStreamingTools] = useState<ToolCall[]>([]);
   const [verificationStreaming, setVerificationStreaming] = useState(false);
@@ -666,6 +727,7 @@ export default function Home() {
   const [verificationUserPrompt, setVerificationUserPrompt] = useState("");
   const [verificationTools, setVerificationTools] = useState<ToolCall[]>([]);
   const [streamingVerification, setStreamingVerification] = useState<Verification | null>(null);
+  const [showHandoff, setShowHandoff] = useState(false);
 
   // Per-message tab state
   const [messageTabs, setMessageTabs] = useState<Record<number, "analysis" | "verification">>({});
@@ -693,6 +755,7 @@ export default function Home() {
       setInput("");
       setLoading(true);
       setPhase("thinking");
+      setElapsed(0);
       setStreamingText("");
       setStreamingTools([]);
       setVerificationStreaming(false);
@@ -702,6 +765,7 @@ export default function Home() {
       setVerificationTools([]);
       setStreamingVerification(null);
       setStreamTab("analysis");
+      setShowHandoff(false);
 
       try {
         const history = updatedMessages
@@ -725,13 +789,18 @@ export default function Home() {
         let vUsrPrompt = "";
         let vRawResponse = "";
         let vToolCalls: ToolCall[] = [];
+        let sseBuffer = "";
 
         while (true) {
           const { value, done } = await reader.read();
           if (done) break;
 
-          const lines = value.split("\n");
-          for (const line of lines) {
+          sseBuffer += value;
+          const parts = sseBuffer.split("\n\n");
+          sseBuffer = parts.pop() || "";
+
+          for (const part of parts) {
+            const line = part.trim();
             if (!line.startsWith("data: ")) continue;
             try {
               const event = JSON.parse(line.slice(6));
@@ -764,6 +833,7 @@ export default function Home() {
                   finalTools = finalTools.map((tc, i) =>
                     i === event.index ? { ...tc, result: event.result } : tc
                   );
+                  setPhase("streaming");
                   break;
 
                 case "answer_done":
@@ -780,7 +850,11 @@ export default function Home() {
                   vUsrPrompt = event.userPrompt || "";
                   setVerificationSystemPrompt(vSysPrompt);
                   setVerificationUserPrompt(vUsrPrompt);
-                  setStreamTab("verification");
+                  setShowHandoff(true);
+                  setTimeout(() => {
+                    setShowHandoff(false);
+                    setStreamTab("verification");
+                  }, 1200);
                   break;
 
                 case "verification_tool_start":
@@ -821,6 +895,10 @@ export default function Home() {
                   };
                   setVerificationStreaming(false);
                   setStreamingVerification(finalVerification);
+                  break;
+
+                case "heartbeat":
+                  setElapsed(event.elapsed);
                   break;
 
                 case "done":
@@ -918,6 +996,7 @@ export default function Home() {
 
                     {/* Tab content */}
                     <div className="pt-4">
+                      <div key={getMessageTab(i)} className="animate-slide-in">
                       {getMessageTab(i) === "analysis" ? (
                         <AnalysisAgentView
                           content={msg.content}
@@ -937,6 +1016,7 @@ export default function Home() {
                           toolCalls={msg.verification?.toolCalls}
                         />
                       )}
+                      </div>
                     </div>
                   </div>
                 )}
@@ -954,24 +1034,48 @@ export default function Home() {
                   verificationDone={!!streamingVerification}
                 />
 
+                {/* Handoff banner */}
+                {showHandoff && (
+                  <div className="animate-fade-in mt-3 flex items-center gap-3 px-4 py-3 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50">
+                    <div className="relative w-5 h-5 shrink-0">
+                      <div className="absolute inset-0 rounded-full border-2 border-zinc-200 dark:border-zinc-800" />
+                      <div className="absolute inset-0 rounded-full border-2 border-zinc-400 dark:border-zinc-500 border-t-transparent animate-spin" />
+                    </div>
+                    <div>
+                      <div className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                        Handing off to Verification Agent
+                      </div>
+                      <div className="text-[11px] text-zinc-400 dark:text-zinc-600 mt-0.5">
+                        Independently querying data to cross-check the analysis...
+                      </div>
+                    </div>
+                    <div className="flex-1 h-0.5 bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden ml-2">
+                      <div className="h-full bg-zinc-400 dark:bg-zinc-600 animate-handoff" />
+                    </div>
+                  </div>
+                )}
+
                 <div className="pt-4">
-                  {streamTab === "analysis" ? (
-                    <AnalysisAgentView
-                      streaming={true}
-                      streamingText={streamingText}
-                      streamingTools={streamingTools}
-                      phase={phase}
-                    />
-                  ) : (
-                    <VerificationAgentView
-                      verification={streamingVerification}
-                      streaming={verificationStreaming}
-                      streamText={verificationStreamText}
-                      systemPrompt={verificationSystemPrompt}
-                      userPrompt={verificationUserPrompt}
-                      streamingTools={verificationTools}
-                    />
-                  )}
+                  <div key={streamTab} className="animate-slide-in">
+                    {streamTab === "analysis" ? (
+                      <AnalysisAgentView
+                        streaming={true}
+                        streamingText={streamingText}
+                        streamingTools={streamingTools}
+                        phase={phase}
+                        elapsed={elapsed}
+                      />
+                    ) : (
+                      <VerificationAgentView
+                        verification={streamingVerification}
+                        streaming={verificationStreaming}
+                        streamText={verificationStreamText}
+                        systemPrompt={verificationSystemPrompt}
+                        userPrompt={verificationUserPrompt}
+                        streamingTools={verificationTools}
+                      />
+                    )}
+                  </div>
                 </div>
               </div>
             )}
